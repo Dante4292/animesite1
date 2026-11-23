@@ -1,0 +1,38 @@
+/* Временный изолированный файл для пользовательского фонового изображения.
+   Можно удалить одним файлом без влияния на остальные стили. */
+
+:root {
+  --custom-bg-image: none;
+}
+
+.site-bg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: var(--custom-bg-image);
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+html.has-custom-bg .site-bg-layer {
+  opacity: 1;
+}
+
+.site-bg-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  background-color: rgba(17, 17, 20, 0.82);
+  transition: opacity 220ms ease;
+}
+
+html.has-custom-bg .site-bg-overlay {
+  opacity: 1;
+}

@@ -1,0 +1,218 @@
+/* Изолированные стили панели фильтров каталога и тёмных чекбоксов. */
+
+.catalog-filters {
+  position: sticky;
+  top: calc(var(--header-height) + 20px);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.filters-heading {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.filter-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.year-range-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+/* Выпадающий список жанров с 3 состояниями (нейтральный / + / -) */
+.genres-dropdown-wrap {
+  position: relative;
+}
+
+.genres-toggle-btn {
+  width: 100%;
+  justify-content: space-between;
+}
+
+.genres-dropdown-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  max-height: 270px;
+  overflow-y: auto;
+  padding: 8px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-popover);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.genres-dropdown-panel[hidden] {
+  display: none;
+}
+
+.genres-hint {
+  padding: 4px 8px 8px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-color);
+  margin-bottom: 4px;
+}
+
+.genre-tri-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: left;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.genre-tri-btn:hover {
+  background-color: var(--bg-secondary);
+}
+
+.genre-tri-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* Тёмный квадратный чекбокс (используется в жанрах и везде) */
+.dark-square-box {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-checkbox);
+  background-color: var(--bg-page);
+  border: 1px solid var(--border-color);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.genre-tri-btn:hover .dark-square-box {
+  border-color: var(--accent);
+}
+
+/* Включённый жанр -> окрашивается выбранным акцентом */
+.genre-tri-btn.is-include .dark-square-box {
+  background-color: var(--accent);
+  border-color: var(--accent);
+}
+
+.genre-tri-btn.is-include .dark-square-box::after {
+  content: '';
+  width: 5px;
+  height: 9px;
+  border-right: 2px solid var(--accent-contrast);
+  border-bottom: 2px solid var(--accent-contrast);
+  transform: rotate(40deg) translate(-1px, -1px);
+}
+
+/* Исключённый жанр -> красный минус */
+.genre-tri-btn.is-exclude .dark-square-box {
+  background-color: rgba(239, 68, 68, 0.14);
+  border-color: #EF4444;
+}
+
+.genre-tri-btn.is-exclude .dark-square-box::after {
+  content: '';
+  width: 10px;
+  height: 2px;
+  border-radius: 1px;
+  background-color: #EF4444;
+}
+
+.genre-tri-btn.is-exclude .genre-name-text {
+  color: #FCA5A5;
+}
+
+.genre-state-tag {
+  font-size: 0.75rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.genre-tri-btn.is-include .genre-state-tag {
+  color: var(--accent);
+}
+
+.genre-tri-btn.is-exclude .genre-state-tag {
+  color: #EF4444;
+}
+
+/* Кнопки-чипы фильтра (Тип, Статус, Возраст) */
+.filter-options-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.filter-chip-btn {
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-control);
+  background-color: var(--bg-secondary);
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+
+.filter-chip-btn:hover {
+  border-color: var(--accent);
+  color: var(--text-primary);
+}
+
+.filter-chip-btn.is-selected {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.filters-footer {
+  padding-top: 8px;
+  border-top: 1px solid var(--border-color);
+  display: flex;
+}
+
+.filters-reset-btn {
+  width: 100%;
+}
+
+@media (max-width: 1024px) {
+  .catalog-filters {
+    position: static;
+  }
+}

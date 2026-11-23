@@ -1,0 +1,236 @@
+/* Навигация с клавиатуры и ТВ */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Телевизоры Full HD и большие мониторы (>= 1680px) */
+@media (min-width: 1680px) {
+  :root {
+    --container-max: min(92vw, 1740px);
+    --header-height: 76px;
+  }
+
+  html {
+    font-size: 18px;
+  }
+
+  :focus-visible {
+    outline-width: 3px;
+    outline-offset: 4px;
+  }
+
+  .header-inner {
+    padding: 12px 48px;
+  }
+
+  .app-main {
+    padding: 20px 48px 64px;
+  }
+
+  .carousel-track {
+    grid-auto-columns: calc((100% - 5 * 20px) / 6);
+    gap: 20px;
+  }
+
+  .catalog-grid {
+    gap: 24px 20px;
+  }
+}
+
+/* Телевизоры 4K и сверхширокие экраны (>= 2400px) */
+@media (min-width: 2400px) {
+  :root {
+    --container-max: min(90vw, 2400px);
+    --header-height: 92px;
+  }
+
+  html {
+    font-size: 22px;
+  }
+
+  :focus-visible {
+    outline-width: 4px;
+    outline-offset: 5px;
+  }
+
+  .header-inner {
+    padding: 14px 64px;
+  }
+
+  .app-main {
+    padding: 26px 64px 80px;
+  }
+}
+
+/* Планшеты (< 1024px) */
+@media (max-width: 1024px) {
+  .carousel-track {
+    grid-auto-columns: calc((100% - 2 * 16px) / 3);
+  }
+
+  .catalog-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .catalog-filters {
+    position: static;
+  }
+
+  .profile-top-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .anime-hero-grid {
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+}
+
+/* Смартфоны (< 768px) — все кнопки сайта сразу видны без горизонтального скролла */
+@media (max-width: 767px) {
+  .site-header {
+    position: static;
+  }
+
+  .app-main {
+    padding: 12px 14px 44px;
+  }
+
+  .header-inner {
+    padding: 10px 14px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .header-left {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .brand-logo {
+    align-self: flex-start;
+    padding: 2px 0;
+  }
+
+  .main-nav {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    overflow-x: visible;
+  }
+
+  .nav-dropdown-wrap,
+  #nav-top100-btn,
+  #nav-random-btn {
+    flex: 1 1 auto;
+  }
+
+  .nav-dropdown-wrap .nav-link {
+    width: 100%;
+  }
+
+  .nav-link {
+    min-height: 38px;
+    padding: 6px 8px;
+    gap: 5px;
+    font-size: 0.78rem;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .nav-icon {
+    width: 13px;
+    height: 13px;
+  }
+
+  .header-right {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .header-search-wrap {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+  }
+
+  .header-actions {
+    gap: 6px;
+  }
+
+  .notif-dropdown {
+    right: -46px;
+    width: min(296px, calc(100vw - 28px));
+  }
+
+  .user-nick {
+    max-width: 82px;
+  }
+
+  .carousel-track {
+    grid-auto-columns: calc((100% - 14px) / 2);
+    gap: 14px;
+  }
+
+  .home-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .catalog-grid,
+  .profile-folder-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 12px;
+  }
+
+  .top100-head-row {
+    display: none;
+  }
+
+  .top100-row {
+    grid-template-columns: 44px 48px minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 10px 14px;
+  }
+
+  .top100-row .top100-hide-mobile {
+    display: none;
+  }
+
+  .anime-hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .anime-meta-table {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .frames-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .profile-edit-form,
+  .settings-columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .donut-chart-layout {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
