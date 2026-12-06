@@ -1,0 +1,170 @@
+.blacklist-search-input {
+  width: 100%;
+  min-height: 36px;
+  font-size: 0.85rem;
+}
+
+.blacklist-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  background-color: color-mix(in srgb, var(--bg-secondary) 52%, transparent);
+}
+
+.blacklist-group--genres {
+  border-left: 3px solid var(--accent);
+}
+
+.blacklist-group--tags {
+  border-left: 3px solid color-mix(in srgb, var(--accent) 62%, var(--border-color));
+  margin-top: 8px;
+}
+
+.blacklist-search-empty {
+  margin: 0;
+  padding: 10px 0;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.blacklist-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.blacklist-group-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.blacklist-group-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.blacklist-group-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-control);
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1;
+  flex-shrink: 0;
+  background-color: color-mix(in srgb, var(--accent) 18%, var(--bg-page));
+  border: 1px solid color-mix(in srgb, var(--accent) 52%, var(--border-color));
+  color: var(--accent);
+}
+
+.blacklist-group--tags .blacklist-group-badge {
+  border-style: dashed;
+}
+
+.blacklist-group-title {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+
+.blacklist-group-count {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #f87171;
+}
+
+.blacklist-chips-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.blacklist-tag-categories {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: none;
+  overflow: visible;
+  padding-right: 0;
+}
+
+.blacklist-subcat-block {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.blacklist-subcat-block + .blacklist-subcat-block {
+  padding-top: 10px;
+  border-top: 1px solid color-mix(in srgb, var(--border-color) 65%, transparent);
+}
+
+.blacklist-subcat-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+}
+
+.blacklist-chip-btn {
+  padding: 5px 10px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-secondary);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: border-color 130ms ease, background-color 130ms ease, color 130ms ease;
+}
+
+.blacklist-chip-btn[data-blacklist-kind='genre'] {
+  background-color: color-mix(in srgb, var(--accent) 9%, var(--bg-page));
+  border-color: color-mix(in srgb, var(--accent) 34%, var(--border-color));
+  color: var(--text-primary);
+}
+
+.blacklist-chip-btn[data-blacklist-kind='genre']:hover {
+  border-color: var(--accent);
+  background-color: color-mix(in srgb, var(--accent) 18%, var(--bg-page));
+  color: var(--text-primary);
+}
+
+.blacklist-chip-btn[data-blacklist-kind='tag'] {
+  background-color: var(--bg-page);
+  border: 1px dashed color-mix(in srgb, var(--accent) 34%, var(--border-color));
+  color: var(--text-muted);
+}
+
+.blacklist-chip-btn[data-blacklist-kind='tag']:hover {
+  border-color: var(--accent);
+  border-style: solid;
+  background-color: color-mix(in srgb, var(--accent) 12%, var(--bg-page));
+  color: var(--text-primary);
+}
+
+.blacklist-chip-btn.is-blacklisted {
+  border-style: solid;
+  background-color: rgba(225, 29, 72, 0.16);
+  border-color: #e11d48;
+  color: #fda4af;
+}
+
+.blacklist-chip-btn.is-blacklisted:hover {
+  background-color: rgba(225, 29, 72, 0.26);
+  border-color: #fb7185;
+  color: #fff1f2;
+}

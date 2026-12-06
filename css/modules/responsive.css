@@ -1,0 +1,233 @@
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 0px;
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+}
+
+@media (min-width: 1680px) {
+  :root {
+    --container-max: 100%;
+    --header-height: 76px;
+  }
+
+  html {
+    font-size: 18px;
+  }
+
+  :focus-visible {
+    outline-width: 2px;
+    outline-offset: 0px;
+  }
+
+  .header-inner {
+    padding: 12px 24px;
+  }
+
+  .app-main {
+    padding: 20px 24px 64px;
+  }
+
+  .carousel-track {
+    grid-auto-columns: calc((100% - 5 * 20px) / 6);
+    gap: 20px;
+  }
+
+  .catalog-grid {
+    gap: 16px;
+  }
+}
+
+@media (min-width: 2400px) {
+  :root {
+    --container-max: 100%;
+    --header-height: 92px;
+  }
+
+  html {
+    font-size: 22px;
+  }
+
+  :focus-visible {
+    outline-width: 3px;
+    outline-offset: 0px;
+  }
+
+  .header-inner {
+    padding: 14px 28px;
+  }
+
+  .app-main {
+    padding: 26px 28px 80px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .carousel-track {
+    grid-auto-columns: calc((100% - 2 * 16px) / 3);
+  }
+
+  .catalog-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .catalog-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .catalog-filters {
+    position: static;
+  }
+
+  .anime-hero-grid {
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .site-header {
+    position: relative;
+    z-index: 120;
+  }
+
+  .app-main {
+    padding: 12px 14px 44px;
+  }
+
+  .header-inner {
+    padding: 10px 14px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .header-left {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .brand-logo {
+    align-self: flex-start;
+    padding: 2px 0;
+  }
+
+  .main-nav {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    overflow-x: visible;
+  }
+
+  #nav-anime-btn,
+  #nav-random-btn {
+    flex: 1 1 auto;
+  }
+
+  .nav-link {
+    min-height: 38px;
+    padding: 6px 8px;
+    gap: 5px;
+    font-size: 0.78rem;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .nav-icon {
+    width: 13px;
+    height: 13px;
+  }
+
+  .header-right {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .header-search-wrap {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+  }
+
+  .search-suggestions {
+    left: 0;
+    right: 0;
+    width: auto;
+  }
+
+  .header-actions {
+    gap: 6px;
+  }
+
+  .notif-dropdown {
+    right: -46px;
+    width: min(296px, calc(100vw - 28px));
+  }
+
+  .user-nick {
+    max-width: 82px;
+  }
+
+  .carousel-track {
+    grid-auto-columns: calc((100% - 14px) / 2);
+    gap: 14px;
+    padding: 12px 8px 20px;
+    margin: -12px -8px -16px;
+    scroll-padding-inline: 8px;
+  }
+
+  .home-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .catalog-grid,
+  .profile-folder-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 12px;
+  }
+
+  .anime-hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .anime-left-col {
+    border-right: 0;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .anime-meta-table {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .profile-edit-form {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .people-chats-shell {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+
+  .people-chats-sidebar {
+    border-right: 0;
+    border-bottom: 1px solid var(--border-color);
+    max-height: 280px;
+  }
+
+  .people-chat-thread {
+    height: 460px;
+  }
+
+  .people-user-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

@@ -1,6 +1,12 @@
-/* Изолированный модуль истории просмотра аниме в профиле.
-   Полностью независим от списков тайтлов и комментариев. */
+import {
+  getAccountStorageKey,
+  getCurrentStorageAccountId,
+  readJsonStorage,
+  removeStorageKey,
+  writeJsonStorage,
+} from '../storage.js';
 
+export const WATCH_HISTORY_STORAGE_KEY = 'anime_watch_history';
 const MAX_HISTORY_ENTRIES = 50;
 
 function formatWatchedAt(dateObj) {
@@ -22,7 +28,7 @@ export function recordWatchHistoryEntry(historyList, slot, now = new Date()) {
   const nextEntry = {
     slotId,
     title: slot.title || `Тайтл #${slotId}`,
-    poster: slot.poster || `assets/posters/${slotId}.jpg`,
+    poster: slot.poster || `assets/posters/${slotId}.webp`,
     type: slot.type || '',
     year: slot.year || null,
     watchedAtLabel: formatWatchedAt(now),
@@ -39,134 +45,33 @@ export function removeWatchHistoryEntry(historyList, slotId) {
   );
 }
 
-export function clearWatchHistoryEntries() {
-  return [];
+export function loadWatchHistory(accountId = getCurrentStorageAccountId()) {
+  const parsed = readJsonStorage(
+    getAccountStorageKey(WATCH_HISTORY_STORAGE_KEY, accountId),
+    null
+  );
+  if (!Array.isArray(parsed)) return [];
+  return parsed
+    .filter((entry) => entry && Number(entry.slotId) > 0)
+    .slice(0, MAX_HISTORY_ENTRIES);
 }
 
-export function createProfileHistorySection({
-  history,
-  onOpenAnime,
-  onRemoveEntry,
-  onClearHistory,
-}) {
-  const section = document.createElement('section');
-  section.className = 'profile-history-section';
-  section.id = 'profile-history-section';
+export function saveWatchHistory(
+  historyList,
+  accountId = getCurrentStorageAccountId()
+) {
+  const clean = (Array.isArray(historyList) ? historyList : []).slice(
+    0,
+    MAX_HISTORY_ENTRIES
+  );
+  writeJsonStorage(
+    getAccountStorageKey(WATCH_HISTORY_STORAGE_KEY, accountId),
+    clean
+  );
+  return clean;
+}
 
-  const items = Array.isArray(history) ? history : [];
-
-  const header = document.createElement('div');
-  header.className = 'profile-section-header';
-
-  const heading = document.createElement('h2');
-  heading.className = 'section-heading';
-  heading.textContent = 'История просмотра';
-  header.appendChild(heading);
-
-  const rightGroup = document.createElement('div');
-  rightGroup.className = 'profile-history-header-right';
-
-  const countLabel = document.createElement('span');
-  countLabel.className = 'profile-section-count tabular-nums';
-  countLabel.textContent = `Просмотрено: ${items.length}`;
-  rightGroup.appendChild(countLabel);
-
-  if (items.length > 0 && typeof onClearHistory === 'function') {
-    const clearBtn = document.createElement('button');
-    clearBtn.type = 'button';
-    clearBtn.className = 'btn btn-secondary btn-sm';
-    clearBtn.id = 'clear-watch-history-btn';
-    clearBtn.textContent = 'Очистить историю';
-    clearBtn.addEventListener('click', () => {
-      onClearHistory();
-    });
-    rightGroup.appendChild(clearBtn);
-  }
-
-  header.appendChild(rightGroup);
-  section.appendChild(header);
-
-  if (items.length === 0) {
-    const emptyBox = document.createElement('div');
-    emptyBox.className = 'empty-state-box';
-    emptyBox.textContent =
-      'История просмотра пока пуста. Откройте страницу любого аниме, и оно сохранится здесь.';
-    section.appendChild(emptyBox);
-    return section;
-  }
-
-  const listEl = document.createElement('div');
-  listEl.className = 'profile-history-list';
-
-  items.forEach((entry) => {
-    const row = document.createElement('article');
-    row.className = 'profile-history-item';
-    row.dataset.slotId = String(entry.slotId);
-
-    const openBtn = document.createElement('button');
-    openBtn.type = 'button';
-    openBtn.className = 'profile-history-open-btn';
-
-    const thumbBox = document.createElement('div');
-    thumbBox.className = 'profile-history-thumb';
-    const thumbImg = document.createElement('img');
-    thumbImg.className = 'profile-history-thumb-img';
-    thumbImg.src = entry.poster;
-    thumbImg.alt = '';
-    thumbImg.loading = 'lazy';
-    thumbImg.addEventListener('error', () => {
-      thumbImg.classList.add('is-missing');
-    });
-    thumbBox.appendChild(thumbImg);
-
-    const info = document.createElement('div');
-    info.className = 'profile-history-info';
-
-    const title = document.createElement('span');
-    title.className = 'profile-history-title';
-    title.textContent = entry.title;
-
-    const metaParts = [`#${entry.slotId}`];
-    if (entry.type) metaParts.push(entry.type);
-    if (entry.year) metaParts.push(String(entry.year));
-
-    const meta = document.createElement('span');
-    meta.className = 'profile-history-meta tabular-nums';
-    meta.textContent = metaParts.join(' · ');
-
-    const time = document.createElement('span');
-    time.className = 'profile-history-time tabular-nums';
-    time.textContent = entry.watchedAtLabel || '';
-
-    info.appendChild(title);
-    info.appendChild(meta);
-    info.appendChild(time);
-
-    openBtn.appendChild(thumbBox);
-    openBtn.appendChild(info);
-    openBtn.addEventListener('click', () => {
-      if (typeof onOpenAnime === 'function') {
-        onOpenAnime(entry.slotId);
-      }
-    });
-
-    const removeBtn = document.createElement('button');
-    removeBtn.type = 'button';
-    removeBtn.className = 'profile-history-remove-btn';
-    removeBtn.setAttribute('aria-label', `Удалить «${entry.title}» из истории`);
-    removeBtn.title = 'Удалить из истории';
-    removeBtn.textContent = '×';
-    removeBtn.addEventListener('click', () => {
-      if (typeof onRemoveEntry === 'function') {
-        onRemoveEntry(entry.slotId);
-      }
-    });
-
-    row.appendChild(openBtn);
-    row.appendChild(removeBtn);
-    listEl.appendChild(row);
-  });
-
-  section.appendChild(listEl);
-  return section;
+export function clearWatchHistoryEntries(accountId = getCurrentStorageAccountId()) {
+  removeStorageKey(getAccountStorageKey(WATCH_HISTORY_STORAGE_KEY, accountId));
+  return [];
 }

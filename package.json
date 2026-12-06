@@ -7,9 +7,10 @@
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",
     "preview": "vite preview",
+    "host": "node hosting/start-hosting.mjs",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
-    "test": "npx --yes tsx --test tests/portal.test.ts"
+    "test": "npx --yes tsx --test tests/*.test.ts"
   },
   "devDependencies": {
     "@types/node": "^22.14.0",

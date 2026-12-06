@@ -1,0 +1,226 @@
+html[data-route='anime'] .app-main {
+  padding-top: 8px;
+  padding-bottom: 20px;
+}
+
+.anime-page-view {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.anime-back-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+}
+
+.anime-unified-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+@keyframes animeSheetEnter {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes animeFadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes animeCoverReveal {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.anime-page-view.is-entering .anime-back-row {
+  animation: animeFadeSlideUp 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.anime-page-view.is-entering .anime-unified-sheet {
+  animation: animeSheetEnter 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.anime-page-view.is-entering .anime-cover-box {
+  animation: animeCoverReveal 360ms cubic-bezier(0.16, 1, 0.3, 1) 45ms both;
+}
+
+.anime-page-view.is-entering .anime-right-col {
+  animation: animeFadeSlideUp 340ms cubic-bezier(0.16, 1, 0.3, 1) 65ms both;
+}
+
+.anime-page-view.is-entering .anime-section-card {
+  animation: animeFadeSlideUp 320ms cubic-bezier(0.16, 1, 0.3, 1) 95ms both;
+}
+
+.anime-hero-grid {
+  display: grid;
+  grid-template-columns: 272px minmax(0, 1fr);
+  gap: 0;
+  align-items: stretch;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+.anime-left-col {
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 18px 14px 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.anime-cover-box {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  aspect-ratio: 3 / 4;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.anime-cover-trigger {
+  cursor: zoom-in;
+}
+
+.anime-cover-trigger:disabled {
+  cursor: default;
+}
+
+.anime-cover-trigger:not(:disabled):hover,
+.anime-cover-trigger:not(:disabled):focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.anime-cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.anime-cover-trigger:not(:disabled):hover .anime-cover-img {
+  transform: scale(1.03);
+}
+
+.anime-cover-zoom-badge {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding: 5px 10px;
+  border-radius: var(--radius-control);
+  background-color: rgba(12, 12, 16, 0.82);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  opacity: 0;
+  transform: translateY(4px);
+  pointer-events: none;
+  transition: opacity 180ms ease, transform 180ms ease, border-color 180ms ease;
+}
+
+.anime-cover-trigger:not(:disabled):hover .anime-cover-zoom-badge,
+.anime-cover-trigger:not(:disabled):focus-visible .anime-cover-zoom-badge {
+  opacity: 1;
+  transform: translateY(0);
+  border-color: var(--accent);
+}
+
+.anime-cover-img.is-missing,
+.anime-cover-trigger:disabled .anime-cover-zoom-badge {
+  display: none;
+}
+
+.anime-control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.anime-continue-btn {
+  width: 100%;
+  min-height: 38px;
+  font-weight: 700;
+  background-color: color-mix(in srgb, var(--accent) 52%, #ffffff);
+  border-color: transparent;
+  color: color-mix(in srgb, var(--accent) 58%, #000000);
+}
+
+.anime-continue-btn:hover,
+.anime-continue-btn:focus-visible {
+  background-color: color-mix(in srgb, var(--accent) 44%, #ffffff);
+  border-color: transparent;
+  color: color-mix(in srgb, var(--accent) 52%, #000000);
+}
+
+html[data-accent='white'] .anime-continue-btn,
+html[data-accent='white'] .anime-continue-btn:hover,
+html[data-accent='white'] .anime-continue-btn:focus-visible {
+  color: #27272a;
+}
+
+html[data-gradient='on'] .btn-primary.anime-continue-btn {
+  background-image: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--gradient-start) 52%, #ffffff),
+    color-mix(in srgb, var(--gradient-end) 52%, #ffffff)
+  );
+  background-color: color-mix(in srgb, var(--gradient-start) 52%, #ffffff);
+  color: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--gradient-start) 50%, var(--gradient-end)) 56%,
+    #000000
+  );
+}
+
+html[data-gradient='on'] .btn-primary.anime-continue-btn:hover,
+html[data-gradient='on'] .btn-primary.anime-continue-btn:focus-visible {
+  filter: none;
+  background-image: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--gradient-start) 44%, #ffffff),
+    color-mix(in srgb, var(--gradient-end) 44%, #ffffff)
+  );
+  color: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--gradient-start) 50%, var(--gradient-end)) 50%,
+    #000000
+  );
+}

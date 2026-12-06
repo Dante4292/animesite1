@@ -1,0 +1,228 @@
+.stats-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.stats-kpi-item {
+  padding: 12px 14px;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.stats-kpi-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.stats-kpi-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.stats-kpi-sub {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.stats-friends-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.stats-friend-row {
+  padding: 10px 12px;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.stats-friend-row.is-self {
+  border-color: var(--border-color);
+  background-color: var(--bg-secondary);
+}
+
+.stats-friend-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.stats-friend-name-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.stats-friend-rank {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.stats-friend-name {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.stats-friend-metrics {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stats-friend-hours {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.stats-friend-remove-btn {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 130ms ease, background-color 130ms ease;
+}
+
+.stats-friends-card {
+  position: relative;
+  min-height: 180px;
+}
+
+.stats-friends-card.has-picker-open {
+  min-height: 280px;
+}
+
+.stats-friends-modal {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 60;
+  width: min(360px, calc(100% - 32px));
+  max-height: min(320px, calc(100% - 28px));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-surface);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.58);
+}
+
+.stats-friends-modal[hidden] {
+  display: none;
+}
+
+.stats-friends-search-input {
+  width: 100%;
+  min-height: 38px;
+  font-size: 0.875rem;
+}
+
+.stats-friends-modal-body {
+  overflow-y: auto;
+  min-height: 80px;
+  padding-right: 2px;
+}
+
+.stats-friends-picker-empty {
+  margin: 0;
+  padding: 20px 12px;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.stats-friends-picker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stats-friends-picker-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+}
+
+.stats-friends-picker-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-avatar);
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.stats-friends-picker-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  line-height: 1.25;
+}
+
+.stats-friends-picker-name {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stats-friends-picker-toggle {
+  flex-shrink: 0;
+  min-height: 30px;
+  padding: 4px 11px;
+  font-size: 0.78rem;
+}
+
+.stats-friend-remove-btn:hover {
+  color: #FCA5A5;
+  background-color: rgba(239, 68, 68, 0.16);
+}
+
+@media (max-width: 900px) {
+  .stats-bookmarks-layout {
+    grid-template-columns: 1fr;
+    justify-items: stretch;
+  }
+
+  .stats-kpi-row {
+    grid-template-columns: 1fr;
+  }
+}

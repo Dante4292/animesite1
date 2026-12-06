@@ -1,25 +1,18 @@
-/* Чистая логика двухцветного градиента: расчёт оттенков, HEX-нормализация,
-   контраст текста, 4 режима покрытия (Хром, Металлик, Хамелеон, Матовый) и localStorage. */
-
+import { getAccountStorageKey } from '../utils/accountScope.js';
 import { ACCENT_OPTIONS, normalizeAccent } from './accents.js';
 
-export const GRADIENT_STORAGE_KEY = 'aniframe_gradient_mode';
+export const GRADIENT_STORAGE_KEY = 'anime_gradient_mode';
 export const DEFAULT_GRADIENT_COLOR_1 = 'crimson';
 export const DEFAULT_GRADIENT_COLOR_2 = 'aquamarine';
-export const DEFAULT_GRADIENT_FINISH = 'matte';
+export const DEFAULT_GRADIENT_FINISH = 'standard';
 
 export const GRADIENT_FINISH_MODES = [
+  { key: 'standard', label: 'Стандарт' },
   { key: 'chrome', label: 'Хром' },
   { key: 'metallic', label: 'Металлик' },
   { key: 'chameleon', label: 'Хамелеон' },
   { key: 'matte', label: 'Матовый' },
 ];
-
-export function isValidHexColor(value) {
-  const clean = String(value || '').trim();
-  const withHash = clean.startsWith('#') ? clean : `#${clean}`;
-  return /^#[0-9a-fA-F]{6}$/.test(withHash);
-}
 
 export function normalizeHexColor(value) {
   const clean = String(value || '').trim();
@@ -185,6 +178,10 @@ export function buildGradientCss(hex1, hex2, finish = DEFAULT_GRADIENT_FINISH) {
   const c2 = normalizeHexColor(hex2) || '#2DD4BF';
   const mode = normalizeGradientFinish(finish);
 
+  if (mode === 'standard') {
+    return `linear-gradient(135deg, ${c1} 0%, ${c2} 100%)`;
+  }
+
   if (mode === 'chrome') {
     const deep1 = mixHexColors(c1, '#0D0D12', 0.28);
     const brightMid = mixHexColors(mixHexColors(c1, c2, 0.5), '#FFFFFF', 0.46);
@@ -208,7 +205,6 @@ export function buildGradientCss(hex1, hex2, finish = DEFAULT_GRADIENT_FINISH) {
     return `linear-gradient(135deg, ${c1} 0%, ${prismA} 36%, ${prismB} 68%, ${c2} 100%)`;
   }
 
-  // matte (Матовый)
   const softMid = mixHexColors(c1, c2, 0.5);
   return `linear-gradient(135deg, ${c1} 0%, ${softMid} 50%, ${c2} 100%)`;
 }
@@ -262,10 +258,13 @@ export function applyGradientMode(nextState) {
 
   try {
     if (typeof localStorage !== 'undefined') {
-      localStorage.setItem(GRADIENT_STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(
+        getAccountStorageKey(GRADIENT_STORAGE_KEY),
+        JSON.stringify(state)
+      );
     }
   } catch {
-    // ignore storage restrictions
+
   }
 
   return state;
@@ -274,7 +273,7 @@ export function applyGradientMode(nextState) {
 export function loadGradientState() {
   try {
     if (typeof localStorage === 'undefined') return createDefaultGradientState();
-    const raw = localStorage.getItem(GRADIENT_STORAGE_KEY);
+    const raw = localStorage.getItem(getAccountStorageKey(GRADIENT_STORAGE_KEY));
     if (!raw) return createDefaultGradientState();
     return normalizeGradientState(JSON.parse(raw));
   } catch {

@@ -1,0 +1,158 @@
+.privacy-embedded-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
+  border-radius: 0;
+  scroll-margin-top: calc(var(--header-height) + 16px);
+}
+
+.privacy-feed-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.privacy-feed-block {
+  width: 100%;
+  margin: 0;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--border-color);
+  background-color: transparent;
+  scroll-margin-top: 72px;
+}
+
+.privacy-feed-block:last-child {
+  border-bottom: 0;
+}
+
+.privacy-toggles-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.privacy-bookmarks-dropdown {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+}
+
+.privacy-dropdown-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.privacy-dropdown-trigger:hover {
+  background-color: color-mix(in srgb, var(--text-primary) 5%, transparent);
+}
+
+.privacy-dropdown-chevron {
+  width: 16px;
+  height: 16px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), color 140ms ease;
+}
+
+.privacy-dropdown-trigger:hover .privacy-dropdown-chevron,
+.privacy-dropdown-trigger.is-open .privacy-dropdown-chevron {
+  color: var(--text-primary);
+}
+
+.privacy-dropdown-trigger.is-open .privacy-dropdown-chevron {
+  transform: rotate(180deg);
+}
+
+.privacy-hidden-folders-block {
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.privacy-hidden-folders-block[hidden] {
+  display: none;
+}
+
+.privacy-folder-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.privacy-folder-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 5px 10px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.privacy-folder-chip:hover {
+  border-color: var(--accent);
+}
+
+.privacy-folder-chip.is-hidden {
+  border-color: rgba(239, 68, 68, 0.55);
+  background-color: rgba(239, 68, 68, 0.14);
+  color: #FECACA;
+}
+
+.privacy-folder-chip.is-hidden:hover {
+  border-color: #EF4444;
+  background-color: rgba(239, 68, 68, 0.2);
+}
+
+.privacy-folder-lock-icon {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+
+.privacy-folder-chip-state {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+}
+
+.privacy-folder-chip.is-hidden .privacy-folder-chip-state {
+  background-color: rgba(239, 68, 68, 0.22);
+  border-color: rgba(239, 68, 68, 0.45);
+  color: #FCA5A5;
+}

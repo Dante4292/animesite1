@@ -1,25 +1,37 @@
-/* Контроллер всплывающего поповера (справа сверху от карточки постера). */
-
+import {
+  getSlotDescription,
+  getSlotTitle,
+  t,
+  translateGenresList,
+  translateStatus,
+  translateType,
+} from '../i18n/index.js';
 import { el, formatMetaValue } from '../utils/dom.js';
 
 function buildPopoverContent(slot, slotRatings) {
   const fragment = document.createDocumentFragment();
-  fragment.appendChild(el('div', 'popover-title', slot.title));
+  fragment.appendChild(el('div', 'popover-title', getSlotTitle(slot)));
 
   const metaRow = el('div', 'popover-meta-row');
   const score = slotRatings[slot.id]
     ? `${slotRatings[slot.id]} / 5`
     : slot.rating || '— / 10';
-  metaRow.appendChild(el('span', 'popover-score tabular-nums', `Оценка: ${score}`));
-  metaRow.appendChild(el('span', '', formatMetaValue(slot.type, 'Тип: —')));
-  metaRow.appendChild(el('span', 'tabular-nums', formatMetaValue(slot.year, 'Год: —')));
+  metaRow.appendChild(
+    el('span', 'popover-score tabular-nums', t('popover.score', { score }))
+  );
+  metaRow.appendChild(
+    el('span', '', formatMetaValue(translateType(slot.type), t('popover.typeEmpty')))
+  );
+  metaRow.appendChild(
+    el('span', 'tabular-nums', formatMetaValue(slot.year, t('popover.yearEmpty')))
+  );
   fragment.appendChild(metaRow);
 
   const infoList = el('div', 'popover-info-list');
   const rows = [
-    ['Статус', formatMetaValue(slot.status, '—')],
-    ['Возраст', formatMetaValue(slot.ageRating, '—')],
-    ['Жанры', formatMetaValue(slot.genres, '—')],
+    [t('popover.status'), formatMetaValue(translateStatus(slot.status), '—')],
+    [t('popover.age'), formatMetaValue(slot.ageRating, '—')],
+    [t('popover.genres'), formatMetaValue(translateGenresList(slot.genres), '—')],
   ];
   rows.forEach(([label, value]) => {
     const row = el('div', 'popover-info-item');
@@ -30,14 +42,14 @@ function buildPopoverContent(slot, slotRatings) {
   fragment.appendChild(infoList);
 
   fragment.appendChild(
-    el('p', 'popover-desc', slot.description || 'Заготовка описания произведения.')
+    el('p', 'popover-desc', getSlotDescription(slot) || t('popover.descEmpty'))
   );
   return fragment;
 }
 
 export function createPosterPopoverController(popoverEl, getSlotRatings) {
   function show(cardEl, slot) {
-    if (!popoverEl) return;
+    if (!popoverEl || !cardEl || !cardEl.isConnected) return;
     popoverEl.replaceChildren(buildPopoverContent(slot, getSlotRatings()));
     popoverEl.classList.add('is-visible');
     popoverEl.setAttribute('aria-hidden', 'false');

@@ -21,24 +21,7 @@
       href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Manrope:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/css/base.css" />
-    <link rel="stylesheet" href="/css/accents.css" />
-    <link rel="stylesheet" href="/css/shape-mode.css" />
-    <link rel="stylesheet" href="/css/gradient-mode.css" />
-    <link rel="stylesheet" href="/css/custom-bg.css" />
-    <link rel="stylesheet" href="/css/header.css" />
-    <link rel="stylesheet" href="/css/home.css" />
-    <link rel="stylesheet" href="/css/catalog.css" />
-    <link rel="stylesheet" href="/css/filters.css" />
-    <link rel="stylesheet" href="/css/top100.css" />
-    <link rel="stylesheet" href="/css/anime-page.css" />
-    <link rel="stylesheet" href="/css/profile.css" />
-    <link rel="stylesheet" href="/css/profile-comments.css" />
-    <link rel="stylesheet" href="/css/profile-history.css" />
-    <link rel="stylesheet" href="/css/settings.css" />
-    <link rel="stylesheet" href="/css/auth-modal.css" />
-    <link rel="stylesheet" href="/css/privacy-page.css" />
-    <link rel="stylesheet" href="/css/responsive.css" />
+    <link rel="stylesheet" href="/css/main.css" />
   </head>
   <body>
     <div class="site-bg-layer" aria-hidden="true"></div>
@@ -56,49 +39,21 @@
             AniMe
           </button>
 
-          <nav class="main-nav" aria-label="Основная навигация">
-            <div class="nav-dropdown-wrap" id="anime-nav-wrap">
-              <button
-                type="button"
-                class="nav-link"
-                id="nav-anime-btn"
-                data-nav="catalog"
-              >
-                <img
-                  class="nav-icon nav-icon--catalog"
-                  src="assets/icons/catalog.png"
-                  alt=""
-                  aria-hidden="true"
-                  draggable="false"
-                />
-                <span>Каталог</span>
-              </button>
-              <div class="nav-dropdown-menu" id="anime-dropdown-menu" role="menu">
-                <button
-                  type="button"
-                  class="nav-dropdown-item"
-                  id="add-anime-stub-btn"
-                  role="menuitem"
-                >
-                  + Добавить аниме
-                </button>
-              </div>
-            </div>
-
+          <nav class="main-nav" id="main-nav" aria-label="Основная навигация">
             <button
               type="button"
               class="nav-link"
-              id="nav-top100-btn"
-              data-nav="top100"
+              id="nav-anime-btn"
+              data-nav="catalog"
             >
               <img
-                class="nav-icon nav-icon--top100"
-                src="assets/icons/top100.png"
+                class="nav-icon nav-icon--catalog"
+                src="assets/icons/catalog.png"
                 alt=""
                 aria-hidden="true"
                 draggable="false"
               />
-              <span>Топ 100</span>
+              <span id="nav-catalog-label">Каталог</span>
             </button>
 
             <button
@@ -113,14 +68,24 @@
                 aria-hidden="true"
                 draggable="false"
               />
-              <span>Случайное аниме</span>
+              <span id="nav-random-label">Случайное</span>
             </button>
           </nav>
         </div>
 
         <div class="header-right">
+          <button
+            type="button"
+            class="lang-toggle-btn"
+            id="lang-toggle-btn"
+            aria-label="Переключить язык на английский"
+            title="RU / EN"
+          >
+            <span class="lang-toggle-code" id="lang-toggle-code">EN</span>
+          </button>
+
           <div class="header-search-wrap" id="header-search-wrap">
-            <label for="header-search-input" class="visually-hidden">Поиск</label>
+            <label for="header-search-input" class="visually-hidden" id="header-search-label">Поиск</label>
             <input
               type="search"
               id="header-search-input"
@@ -170,12 +135,9 @@
                 aria-label="Уведомления о новых сериях"
               >
                 <div class="notif-dropdown-header">
-                  <span class="notif-dropdown-title">Уведомления</span>
-                  <span class="notif-dropdown-badge tabular-nums">0</span>
+                  <span class="notif-dropdown-title" id="notif-dropdown-title">Уведомления</span>
                 </div>
-                <div class="notif-empty-state">
-                  Уведомлений о выходе новых серий пока нет. Здесь будут появляться оповещения, когда функция будет подключена.
-                </div>
+                <div class="notif-dropdown-empty" id="notif-dropdown-empty">Здесь ничего нет.</div>
               </div>
             </div>
 
@@ -187,7 +149,16 @@
                 aria-haspopup="true"
                 aria-expanded="false"
               >
-                <span class="user-avatar" id="header-user-avatar" aria-hidden="true"></span>
+                <span class="user-avatar-wrap">
+                  <span class="user-avatar" id="header-user-avatar" aria-hidden="true"></span>
+                  <span
+                    class="user-status-dot"
+                    id="header-user-status-dot"
+                    data-status="online"
+                    title="В сети"
+                    aria-hidden="true"
+                  ></span>
+                </span>
                 <span class="user-nick" id="header-user-nick">Гость</span>
               </button>
               <div class="user-dropdown" id="user-dropdown" hidden role="menu">
@@ -206,16 +177,25 @@
                   data-nav="profile"
                   role="menuitem"
                 >
-                  Моя страница
+                  Профиль
                 </button>
                 <button
                   type="button"
                   class="user-dropdown-item"
-                  id="menu-privacy-btn"
-                  data-nav="privacy"
+                  id="menu-people-btn"
+                  data-nav="people"
                   role="menuitem"
                 >
-                  Приватность аккаунта
+                  Люди
+                </button>
+                <button
+                  type="button"
+                  class="user-dropdown-item"
+                  id="menu-stats-btn"
+                  data-nav="stats"
+                  role="menuitem"
+                >
+                  Статистика
                 </button>
                 <button
                   type="button"
@@ -250,37 +230,6 @@
       role="tooltip"
       aria-hidden="true"
     ></div>
-
-    <div
-      id="stub-modal-backdrop"
-      class="modal-backdrop"
-      hidden
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="stub-modal-title"
-    >
-      <div class="modal-card">
-        <div class="modal-header">
-          <h2 id="stub-modal-title" class="modal-title">Добавить аниме</h2>
-          <button
-            type="button"
-            class="btn btn-secondary btn-sm"
-            id="stub-modal-close"
-            aria-label="Закрыть окно"
-          >
-            Закрыть
-          </button>
-        </div>
-        <p class="modal-description">
-          Заглушка формы добавления нового тайтла в каталог. На этом этапе данные слотов задаются в модуле шаблона.
-        </p>
-        <div class="modal-actions">
-          <button type="button" class="btn btn-primary" id="stub-modal-ok">
-            Понятно
-          </button>
-        </div>
-      </div>
-    </div>
 
     <script type="module" src="/js/app.js"></script>
   </body>

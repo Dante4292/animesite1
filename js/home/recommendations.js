@@ -1,4 +1,28 @@
-/* Изолированный модуль ленты «Рекомендации» на главной странице. */
+import { t } from '../i18n/index.js';
+
+export function computeEdgeCardOpacity({
+  cardLeft,
+  cardRight,
+  trackLeft,
+  trackRight,
+  minOpacity = 0.14,
+}) {
+  if (cardRight <= trackLeft || cardLeft >= trackRight) {
+    return minOpacity;
+  }
+  const cardWidth = Math.max(1, cardRight - cardLeft);
+  const visibleWidth = Math.max(
+    0,
+    Math.min(cardRight, trackRight) - Math.max(cardLeft, trackLeft)
+  );
+  const visibleRatio = Math.max(0, Math.min(1, visibleWidth / cardWidth));
+  if (visibleRatio >= 0.995) {
+    return 1;
+  }
+  return Number(
+    (minOpacity + (1 - minOpacity) * Math.pow(visibleRatio, 0.85)).toFixed(3)
+  );
+}
 
 export function createRecommendationsSection({
   slots,
@@ -7,27 +31,18 @@ export function createRecommendationsSection({
 }) {
   const section = document.createElement('section');
   section.className = 'home-carousel-section';
-  section.setAttribute('aria-label', 'Рекомендации');
-
-  const sectionHeader = document.createElement('div');
-  sectionHeader.className = 'home-section-header';
-
-  const heading = document.createElement('h1');
-  heading.className = 'home-recommendations-heading';
-  heading.textContent = 'Рекомендации';
-  sectionHeader.appendChild(heading);
-
-  section.appendChild(sectionHeader);
+  section.setAttribute('aria-label', t('home.recommendations'));
 
   const track = document.createElement('div');
   track.className = 'carousel-track';
   track.id = 'home-carousel-track';
 
-  slots.slice(0, 10).forEach((slot) => {
-    track.appendChild(createPosterCard(slot));
+  slots.slice(0, 10).forEach((slot, index) => {
+    const card = createPosterCard(slot, { priority: index < 5 });
+    card.style.setProperty('--stagger-i', String(index));
+    track.appendChild(card);
   });
 
-  // Инерционный скролл ленты (колёсико мыши + перетаскивание курсором)
   let isDragging = false;
   let startX = 0;
   let startScrollLeft = 0;
@@ -41,7 +56,52 @@ export function createRecommendationsSection({
   let rafId = 0;
   let lastFrameTime = 0;
 
+  let edgeRafId = 0;
+  let cachedPadLeft = 0;
+  let cachedPadRight = 0;
+  let paddingMeasured = false;
+  let cardNodes = [];
+
+  function measureTrackPadding() {
+    const computed = window.getComputedStyle(track);
+    cachedPadLeft = parseFloat(computed.paddingLeft) || 0;
+    cachedPadRight = parseFloat(computed.paddingRight) || 0;
+    paddingMeasured = true;
+    cardNodes = Array.from(track.querySelectorAll('.poster-card'));
+  }
+
+  function updateCardEdgeFades() {
+    edgeRafId = 0;
+    if (!track.isConnected) return;
+    const trackRect = track.getBoundingClientRect();
+    if (trackRect.width <= 0) return;
+
+    if (!paddingMeasured) {
+      measureTrackPadding();
+    }
+    const innerLeft = trackRect.left + cachedPadLeft - 2;
+    const innerRight = trackRect.right - cachedPadRight + 2;
+
+    for (let i = 0; i < cardNodes.length; i += 1) {
+      const cardEl = cardNodes[i];
+      const rect = cardEl.getBoundingClientRect();
+      const fade = computeEdgeCardOpacity({
+        cardLeft: rect.left,
+        cardRight: rect.right,
+        trackLeft: innerLeft,
+        trackRight: innerRight,
+      });
+      cardEl.style.setProperty('--edge-fade', String(fade));
+    }
+  }
+
+  function scheduleEdgeFadeUpdate() {
+    if (edgeRafId) return;
+    edgeRafId = requestAnimationFrame(updateCardEdgeFades);
+  }
+
   const notifyScrollMove = () => {
+    scheduleEdgeFadeUpdate();
     if (typeof onScrollMove === 'function') {
       onScrollMove();
     }
@@ -203,7 +263,18 @@ export function createRecommendationsSection({
     true
   );
 
-  track.addEventListener('scroll', notifyScrollMove);
+  const handleResize = () => {
+    if (!track.isConnected) {
+      window.removeEventListener('resize', handleResize);
+      return;
+    }
+    paddingMeasured = false;
+    scheduleEdgeFadeUpdate();
+  };
+
+  track.addEventListener('scroll', notifyScrollMove, { passive: true });
+  window.addEventListener('resize', handleResize, { passive: true });
+  requestAnimationFrame(updateCardEdgeFades);
 
   section.appendChild(track);
   return section;

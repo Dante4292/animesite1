@@ -1,244 +1,294 @@
-/* Главный модуль фильтров каталога: объединяет года, жанры и метаданные,
-   а также строит боковую панель фильтров. */
-
-import { YEAR_MAX, YEAR_MIN, getYearsList, isYearFilterActive, matchesYearFilter } from './years.js';
+import {
+  t,
+  translateGenre,
+  translateStatus,
+  translateTag,
+  translateTagCategory,
+  translateType,
+} from '../i18n/index.js';
+import {
+  YEAR_MAX,
+  YEAR_MIN,
+  filterYearsByQuery,
+  resolveYearFromInput,
+  toggleYearSelection,
+} from './years.js';
+import {
+  GENRES_DICTIONARY,
+  TAGS_DICTIONARY,
+  TAG_CATEGORIES,
+  TAXONOMY_DICTIONARY,
+  getTagCategory,
+  getTagsGroupedByCategory,
+  validateTaxonomyIntegrity,
+} from './taxonomy.js';
 import {
   GENRES_LIST,
   cycleGenreState,
   getGenreState,
-  matchesGenreFilter,
 } from './genres.js';
+import {
+  TAGS_LIST,
+  cycleTagState,
+  filterTaxonomyItems,
+  getTagState,
+  resolveTaxonomyMatch,
+} from './tags.js';
 import {
   AGE_RATINGS_LIST,
   STATUSES_LIST,
   TYPES_LIST,
-  matchesMetaFilter,
+  normalizeSelectedMetaValues,
+  toggleMetaSelection,
 } from './metaOptions.js';
+import {
+  computeYearFilterSummary,
+  createDefaultFilterState,
+  filterCatalogSlots,
+  hasActiveFilters,
+  hasNonYearFilters,
+  matchesNonYearFilters,
+} from './filterEngine.js';
+import { el } from '../utils/dom.js';
+import { createTaxonomySearchGroup } from './taxonomyDropdown.js';
+import { attachSuggestPopover } from './suggestPopover.js';
 
-export { YEAR_MIN, YEAR_MAX, GENRES_LIST, TYPES_LIST, STATUSES_LIST, AGE_RATINGS_LIST };
-export { cycleGenreState, getGenreState };
+export {
+  YEAR_MIN,
+  YEAR_MAX,
+  TAXONOMY_DICTIONARY,
+  TAG_CATEGORIES,
+  GENRES_DICTIONARY,
+  TAGS_DICTIONARY,
+  GENRES_LIST,
+  TAGS_LIST,
+  TYPES_LIST,
+  STATUSES_LIST,
+  AGE_RATINGS_LIST,
+  getTagCategory,
+  getTagsGroupedByCategory,
+  validateTaxonomyIntegrity,
+  cycleGenreState,
+  getGenreState,
+  cycleTagState,
+  getTagState,
+  toggleYearSelection,
+  toggleMetaSelection,
+  filterTaxonomyItems,
+  filterYearsByQuery,
+  resolveYearFromInput,
+  resolveTaxonomyMatch,
+  createDefaultFilterState,
+  hasNonYearFilters,
+  hasActiveFilters,
+  matchesNonYearFilters,
+  filterCatalogSlots,
+  computeYearFilterSummary,
+};
 
-export function createDefaultFilterState() {
-  return {
-    yearFrom: YEAR_MIN,
-    yearTo: YEAR_MAX,
-    genresInclude: [],
-    genresExclude: [],
-    type: '',
-    status: '',
-    ageRating: '',
-    studio: '',
-  };
-}
+function createYearSearchGroup({ slots, filters, onFiltersChange }) {
+  const yearSummary = computeYearFilterSummary(slots, filters);
+  const selectedYears = Array.isArray(filters.selectedYears)
+    ? filters.selectedYears
+    : [];
 
-export function hasActiveFilters(filters) {
-  return (
-    isYearFilterActive(filters.yearFrom, filters.yearTo) ||
-    filters.genresInclude.length > 0 ||
-    filters.genresExclude.length > 0 ||
-    Boolean(filters.type) ||
-    Boolean(filters.status) ||
-    Boolean(filters.ageRating) ||
-    Boolean(filters.studio)
-  );
-}
+  const yearGroup = el('div', 'filter-group');
 
-export function filterCatalogSlots(slots, filters) {
-  if (!hasActiveFilters(filters)) {
-    return slots;
-  }
+  const yearSearchInput = el('input', 'input genres-search-input');
+  yearSearchInput.type = 'search';
+  yearSearchInput.id = 'filter-year-search';
+  yearSearchInput.placeholder = t('filters.yearPlaceholder');
+  yearSearchInput.value = filters.yearQuery || '';
+  yearSearchInput.setAttribute('aria-label', t('filters.year'));
 
-  return slots.filter((slot) => {
-    if (!matchesYearFilter(slot, filters.yearFrom, filters.yearTo)) {
-      return false;
-    }
-    if (!matchesGenreFilter(slot, filters.genresInclude, filters.genresExclude)) {
-      return false;
-    }
-    if (!matchesMetaFilter(slot, filters)) {
-      return false;
-    }
-    return true;
+  const feedbackEl = el('div', 'filter-search-feedback');
+  feedbackEl.id = 'filter-year-feedback';
+  feedbackEl.hidden = true;
+
+  yearSearchInput.addEventListener('input', () => {
+    filters.yearQuery = yearSearchInput.value;
   });
-}
 
-function el(tag, className = '', text = '') {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text !== undefined && text !== null && text !== '') {
-    node.textContent = String(text);
+  const applyMatchedYear = (matchedYear) => {
+    const nextSelected = toggleYearSelection(matchedYear, selectedYears);
+    onFiltersChange({
+      ...filters,
+      selectedYears: nextSelected,
+      yearQuery: '',
+    });
+  };
+
+  const { wrap: yearWrap } = attachSuggestPopover({
+    input: yearSearchInput,
+    activeSection: 'year',
+    getItems: (q) => {
+      const matchedYears = filterYearsByQuery(yearSummary.visibleYears, q);
+      return matchedYears.map((yr) => {
+        const isSelected = selectedYears.includes(yr);
+        return {
+          value: yr,
+          label: String(yr),
+          state: isSelected ? 'include' : 'none',
+        };
+      });
+    },
+    onSelectItem: (yr) => {
+      feedbackEl.hidden = true;
+      applyMatchedYear(Number(yr));
+    },
+    onFeedbackHide: () => {
+      feedbackEl.hidden = true;
+    },
+    onResolveFallback: (q) => {
+      const matchedYear = resolveYearFromInput(q, yearSummary.visibleYears);
+      if (matchedYear === null) {
+        feedbackEl.textContent = yearSummary.hasAnyDatedSlot
+          ? t('filters.yearNotFound')
+          : t('filters.yearRange', { min: YEAR_MIN, max: YEAR_MAX });
+        feedbackEl.hidden = false;
+        return null;
+      }
+      if (selectedYears.includes(matchedYear)) {
+        return null;
+      }
+      return matchedYear;
+    },
+  });
+
+  yearGroup.appendChild(yearWrap);
+  yearGroup.appendChild(feedbackEl);
+
+  if (selectedYears.length > 0) {
+    const selectedChips = el('div', 'years-selected-chips');
+    selectedChips.id = 'years-selected-chips';
+    selectedYears.forEach((yr) => {
+      const chip = el('button', 'year-selected-chip tabular-nums');
+      chip.type = 'button';
+      chip.dataset.selectedYear = String(yr);
+      chip.textContent = `${yr} ×`;
+      chip.setAttribute('aria-label', t('filters.removeYearAria', { year: yr }));
+      chip.addEventListener('click', () => {
+        onFiltersChange({
+          ...filters,
+          selectedYears: toggleYearSelection(yr, selectedYears),
+          yearQuery: yearSearchInput.value,
+        });
+      });
+      selectedChips.appendChild(chip);
+    });
+    yearGroup.appendChild(selectedChips);
   }
-  return node;
+
+  return yearGroup;
 }
 
 export function createCatalogFiltersSidebar({
+  slots = [],
   filters,
-  genresDropdownOpen,
   onFiltersChange,
-  onToggleGenresDropdown,
   onResetFilters,
 }) {
   const sidebar = el('aside', 'catalog-filters');
-  sidebar.setAttribute('aria-label', 'Фильтры каталога');
-  sidebar.appendChild(el('h2', 'filters-heading', 'Фильтры'));
+  sidebar.setAttribute('aria-label', t('filters.aria'));
 
-  if (filters.studio) {
-    const studioGroup = el('div', 'filter-group');
-    studioGroup.appendChild(el('span', 'filter-label', 'Выбранная студия'));
-    const clearStudioBtn = el(
-      'button',
-      'btn btn-secondary btn-sm',
-      `${filters.studio} ×`
-    );
-    clearStudioBtn.type = 'button';
-    clearStudioBtn.addEventListener('click', () => {
-      onFiltersChange({ ...filters, studio: '' });
-    });
-    studioGroup.appendChild(clearStudioBtn);
-    sidebar.appendChild(studioGroup);
-  }
+  sidebar.appendChild(createYearSearchGroup({ slots, filters, onFiltersChange }));
 
-  // 1. Год выхода
-  const yearGroup = el('div', 'filter-group');
-  yearGroup.appendChild(
-    el('span', 'filter-label', `Год выхода (${YEAR_MIN}–${YEAR_MAX})`)
-  );
-  const yearRow = el('div', 'year-range-row');
-
-  const yearFromSelect = el('select', 'select tabular-nums');
-  yearFromSelect.setAttribute('aria-label', 'Год выхода от');
-  const yearToSelect = el('select', 'select tabular-nums');
-  yearToSelect.setAttribute('aria-label', 'Год выхода до');
-
-  getYearsList().forEach((y) => {
-    const optFrom = el('option', '', `От ${y}`);
-    optFrom.value = String(y);
-    if (y === filters.yearFrom) optFrom.selected = true;
-    yearFromSelect.appendChild(optFrom);
-
-    const optTo = el('option', '', `До ${y}`);
-    optTo.value = String(y);
-    if (y === filters.yearTo) optTo.selected = true;
-    yearToSelect.appendChild(optTo);
-  });
-
-  yearFromSelect.addEventListener('change', () => {
-    const val = Number(yearFromSelect.value);
-    const nextTo = val > filters.yearTo ? val : filters.yearTo;
-    onFiltersChange({ ...filters, yearFrom: val, yearTo: nextTo });
-  });
-
-  yearToSelect.addEventListener('change', () => {
-    const val = Number(yearToSelect.value);
-    const nextFrom = val < filters.yearFrom ? val : filters.yearFrom;
-    onFiltersChange({ ...filters, yearFrom: nextFrom, yearTo: val });
-  });
-
-  yearRow.appendChild(yearFromSelect);
-  yearRow.appendChild(yearToSelect);
-  yearGroup.appendChild(yearRow);
-  sidebar.appendChild(yearGroup);
-
-  // 2. Жанры (3 состояния: тёмный квадрат -> акцентная галочка -> красный минус)
-  const genresGroup = el('div', 'filter-group');
-  genresGroup.appendChild(el('span', 'filter-label', 'Жанры'));
-  const genresWrap = el('div', 'genres-dropdown-wrap');
-
-  const incCount = filters.genresInclude.length;
-  const excCount = filters.genresExclude.length;
-  let genresBtnLabel = 'Жанры';
-  if (incCount > 0 || excCount > 0) {
-    const parts = [];
-    if (incCount > 0) parts.push(`+${incCount}`);
-    if (excCount > 0) parts.push(`−${excCount}`);
-    genresBtnLabel = `Жанры (${parts.join(' / ')})`;
-  }
-
-  const genresToggleBtn = el('button', 'btn btn-secondary genres-toggle-btn');
-  genresToggleBtn.type = 'button';
-  genresToggleBtn.setAttribute(
-    'aria-expanded',
-    genresDropdownOpen ? 'true' : 'false'
-  );
-  genresToggleBtn.appendChild(el('span', '', genresBtnLabel));
-  genresToggleBtn.appendChild(
-    el('span', 'muted-text', genresDropdownOpen ? '▲' : '▼')
+  sidebar.appendChild(
+    createTaxonomySearchGroup({
+      sectionKey: 'genre',
+      title: t('filters.genres'),
+      inputId: 'filter-genre-search',
+      chipsId: 'genres-selected-chips',
+      feedbackId: 'filter-genre-feedback',
+      placeholder: t('filters.genresPlaceholder'),
+      items: GENRES_LIST,
+      formatItem: (item) => translateGenre(item),
+      includeList: filters.genresInclude,
+      excludeList: filters.genresExclude,
+      query: filters.genreQuery,
+      onQueryChange: (q) => {
+        filters.genreQuery = q;
+      },
+      onApplyItem: (item) => {
+        const next = cycleGenreState(item, filters);
+        onFiltersChange({ ...next, genreQuery: '' });
+      },
+      onCycleChip: (item) => {
+        const next = cycleGenreState(item, filters);
+        onFiltersChange({ ...next, genreQuery: '' });
+      },
+      onRemoveChip: (item) => {
+        onFiltersChange({
+          ...filters,
+          genresInclude: (filters.genresInclude || []).filter((g) => g !== item),
+          genresExclude: (filters.genresExclude || []).filter((g) => g !== item),
+        });
+      },
+    })
   );
 
-  const genresPanel = el('div', 'genres-dropdown-panel');
-  genresPanel.hidden = !genresDropdownOpen;
-
-  genresPanel.appendChild(
-    el(
-      'div',
-      'genres-hint',
-      '1 нажатие — выбрать, 2 — исключить (−), 3 — сбросить'
-    )
+  sidebar.appendChild(
+    createTaxonomySearchGroup({
+      sectionKey: 'tag',
+      title: t('filters.tags'),
+      inputId: 'filter-tag-search',
+      chipsId: 'tags-selected-chips',
+      feedbackId: 'filter-tag-feedback',
+      placeholder: t('filters.tagsPlaceholder'),
+      items: TAGS_LIST,
+      formatItem: (item) => translateTag(item),
+      getItemGroup: (item) => translateTagCategory(getTagCategory(item)),
+      includeList: filters.tagsInclude,
+      excludeList: filters.tagsExclude,
+      query: filters.tagQuery,
+      onQueryChange: (q) => {
+        filters.tagQuery = q;
+      },
+      onApplyItem: (item) => {
+        const next = cycleTagState(item, filters);
+        onFiltersChange({ ...next, tagQuery: '' });
+      },
+      onCycleChip: (item) => {
+        const next = cycleTagState(item, filters);
+        onFiltersChange({ ...next, tagQuery: '' });
+      },
+      onRemoveChip: (item) => {
+        onFiltersChange({
+          ...filters,
+          tagsInclude: (filters.tagsInclude || []).filter((tItem) => tItem !== item),
+          tagsExclude: (filters.tagsExclude || []).filter((tItem) => tItem !== item),
+        });
+      },
+    })
   );
 
-  GENRES_LIST.forEach((genre) => {
-    const state = getGenreState(genre, filters);
-    const rowBtn = el('button', 'genre-tri-btn');
-    rowBtn.type = 'button';
-    rowBtn.dataset.genre = genre;
-    rowBtn.dataset.genreState = state;
-    if (state === 'include') rowBtn.classList.add('is-include');
-    if (state === 'exclude') rowBtn.classList.add('is-exclude');
-
-    const stateDesc =
-      state === 'include'
-        ? 'выбран'
-        : state === 'exclude'
-          ? 'исключён'
-          : 'не выбран';
-    rowBtn.setAttribute('aria-label', `${genre}: ${stateDesc}`);
-
-    const leftWrap = el('span', 'genre-tri-left');
-    const square = el('span', 'dark-square-box');
-    square.setAttribute('aria-hidden', 'true');
-    leftWrap.appendChild(square);
-    leftWrap.appendChild(el('span', 'genre-name-text', genre));
-    rowBtn.appendChild(leftWrap);
-
-    if (state === 'include') {
-      rowBtn.appendChild(el('span', 'genre-state-tag', '+'));
-    } else if (state === 'exclude') {
-      rowBtn.appendChild(el('span', 'genre-state-tag', '−'));
-    }
-
-    rowBtn.addEventListener('click', () => {
-      onFiltersChange(cycleGenreState(genre, filters));
-    });
-
-    genresPanel.appendChild(rowBtn);
-  });
-
-  genresToggleBtn.addEventListener('click', () => {
-    const nextOpen = !genresDropdownOpen;
-    onToggleGenresDropdown(nextOpen);
-  });
-
-  genresWrap.appendChild(genresToggleBtn);
-  genresWrap.appendChild(genresPanel);
-  genresGroup.appendChild(genresWrap);
-  sidebar.appendChild(genresGroup);
-
-  // 3. Тип / Статус / Возраст
-  function createChipFilterGroup(title, optionsList, filterKey) {
+  function createChipFilterGroup(
+    title,
+    optionsList,
+    filterKey,
+    { separated = false, formatOption = (v) => v } = {}
+  ) {
     const group = el('div', 'filter-group');
-    group.appendChild(el('span', 'filter-label', title));
+    const selectedValues = normalizeSelectedMetaValues(filters[filterKey]);
+
     const list = el('div', 'filter-options-list');
+    list.setAttribute('role', 'group');
+    list.setAttribute('aria-label', title);
 
     optionsList.forEach((option) => {
-      const btn = el('button', 'filter-chip-btn', option);
+      const isSelected = selectedValues.includes(option);
+      const btn = el('button', 'filter-chip-btn', formatOption(option));
       btn.type = 'button';
-      if (filters[filterKey] === option) {
+      btn.dataset.filterKey = filterKey;
+      btn.dataset.filterOption = option;
+      btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+      if (isSelected) {
         btn.classList.add('is-selected');
       }
       btn.addEventListener('click', () => {
         onFiltersChange({
           ...filters,
-          [filterKey]: filters[filterKey] === option ? '' : option,
+          [filterKey]: toggleMetaSelection(filters[filterKey], option),
         });
       });
       list.appendChild(btn);
@@ -248,22 +298,34 @@ export function createCatalogFiltersSidebar({
     return group;
   }
 
-  sidebar.appendChild(createChipFilterGroup('Тип', TYPES_LIST, 'type'));
-  sidebar.appendChild(createChipFilterGroup('Статус', STATUSES_LIST, 'status'));
   sidebar.appendChild(
-    createChipFilterGroup('Возрастное ограничение', AGE_RATINGS_LIST, 'ageRating')
+    createChipFilterGroup(t('filters.type'), TYPES_LIST, 'type', {
+      separated: true,
+      formatOption: (opt) => translateType(opt),
+    })
+  );
+  sidebar.appendChild(
+    createChipFilterGroup(t('filters.status'), STATUSES_LIST, 'status', {
+      formatOption: (opt) => translateStatus(opt),
+    })
+  );
+  sidebar.appendChild(
+    createChipFilterGroup(t('filters.ageRating'), AGE_RATINGS_LIST, 'ageRating')
   );
 
   const footer = el('div', 'filters-footer');
-  const resetAllBtn = el(
+  const resetBtn = el(
     'button',
     'btn btn-secondary filters-reset-btn',
-    'Сбросить фильтры'
+    t('filters.resetAll')
   );
-  resetAllBtn.type = 'button';
-  resetAllBtn.disabled = !hasActiveFilters(filters);
-  resetAllBtn.addEventListener('click', onResetFilters);
-  footer.appendChild(resetAllBtn);
+  resetBtn.type = 'button';
+  resetBtn.id = 'filters-reset-all-btn';
+  resetBtn.disabled = !hasActiveFilters(filters);
+  resetBtn.addEventListener('click', () => {
+    onResetFilters?.();
+  });
+  footer.appendChild(resetBtn);
   sidebar.appendChild(footer);
 
   return sidebar;

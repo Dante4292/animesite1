@@ -1,150 +1,24 @@
-/* Изолированный модуль окна «Вход и регистрация».
-   Открывается при заходе на сайт (для гостя) и через меню пользователя «Гость».
-   Поддерживает просмотр пароля, подтверждение пароля при регистрации и «Забыли пароль?». */
+import { t } from '../i18n/index.js';
+import {
+  AUTH_SUPPRESS_STORAGE_KEY,
+  AUTH_TABS,
+  createPasswordField,
+  isAuthModalSuppressed,
+  normalizeAuthTab,
+  setAuthModalSuppressed,
+  validateAuthCredentials,
+  validatePasswordResetEmail,
+} from './authHelpers.js';
 
-export const AUTH_TABS = [
-  { key: 'login', label: 'Вход' },
-  { key: 'register', label: 'Регистрация' },
-];
-
-export function normalizeAuthTab(tabKey) {
-  return tabKey === 'register' ? 'register' : 'login';
-}
-
-export function validatePasswordResetEmail(email) {
-  const cleanEmail = String(email || '').trim();
-  if (!cleanEmail || !cleanEmail.includes('@') || !cleanEmail.includes('.')) {
-    return { valid: false, error: 'Введите корректную электронную почту для восстановления.' };
-  }
-  return { valid: true, error: '', email: cleanEmail };
-}
-
-export function validateAuthCredentials({
-  mode,
-  nickname,
-  email,
-  password,
-  confirmPassword = '',
-}) {
-  const cleanEmail = String(email || '').trim();
-  const cleanPassword = String(password || '');
-  const cleanNick = String(nickname || '').trim();
-
-  if (!cleanEmail || !cleanEmail.includes('@')) {
-    return { valid: false, error: 'Введите корректную электронную почту.' };
-  }
-  if (cleanPassword.length < 4) {
-    return { valid: false, error: 'Пароль должен содержать минимум 4 символа.' };
-  }
-  if (mode === 'register') {
-    if (cleanNick.length < 2) {
-      return { valid: false, error: 'Введите никнейм (от 2 символов).' };
-    }
-    if (String(confirmPassword ?? '') !== cleanPassword) {
-      return { valid: false, error: 'Пароли не совпадают.' };
-    }
-  }
-  const derivedNick =
-    cleanNick || cleanEmail.split('@')[0].slice(0, 24) || 'Пользователь';
-  return {
-    valid: true,
-    error: '',
-    user: {
-      nickname: derivedNick,
-      email: cleanEmail,
-    },
-  };
-}
-
-function createEyeSvg(visible) {
-  const svgNS = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(svgNS, 'svg');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('width', '18');
-  svg.setAttribute('height', '18');
-  svg.setAttribute('fill', 'none');
-  svg.setAttribute('stroke', 'currentColor');
-  svg.setAttribute('stroke-width', '2');
-  svg.setAttribute('stroke-linecap', 'round');
-  svg.setAttribute('stroke-linejoin', 'round');
-  svg.setAttribute('aria-hidden', 'true');
-
-  if (visible) {
-    const p1 = document.createElementNS(svgNS, 'path');
-    p1.setAttribute(
-      'd',
-      'M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94'
-    );
-    const p2 = document.createElementNS(svgNS, 'path');
-    p2.setAttribute(
-      'd',
-      'M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19'
-    );
-    const line = document.createElementNS(svgNS, 'line');
-    line.setAttribute('x1', '1');
-    line.setAttribute('y1', '1');
-    line.setAttribute('x2', '23');
-    line.setAttribute('y2', '23');
-    svg.appendChild(p1);
-    svg.appendChild(p2);
-    svg.appendChild(line);
-  } else {
-    const path = document.createElementNS(svgNS, 'path');
-    path.setAttribute('d', 'M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z');
-    const circle = document.createElementNS(svgNS, 'circle');
-    circle.setAttribute('cx', '12');
-    circle.setAttribute('cy', '12');
-    circle.setAttribute('r', '3');
-    svg.appendChild(path);
-    svg.appendChild(circle);
-  }
-  return svg;
-}
-
-function createPasswordField({ id, toggleId, labelText, placeholder }) {
-  const field = document.createElement('div');
-  field.className = 'auth-field';
-
-  const label = document.createElement('label');
-  label.className = 'auth-field-label';
-  label.setAttribute('for', id);
-  label.textContent = labelText;
-
-  const wrap = document.createElement('div');
-  wrap.className = 'auth-password-wrap';
-
-  const input = document.createElement('input');
-  input.id = id;
-  input.className = 'input auth-password-input';
-  input.type = 'password';
-  input.placeholder = placeholder;
-
-  const toggleBtn = document.createElement('button');
-  toggleBtn.type = 'button';
-  toggleBtn.id = toggleId;
-  toggleBtn.className = 'auth-pass-toggle-btn';
-  toggleBtn.setAttribute('aria-label', 'Показать пароль');
-  toggleBtn.setAttribute('aria-pressed', 'false');
-  toggleBtn.appendChild(createEyeSvg(false));
-
-  toggleBtn.addEventListener('click', () => {
-    const nextVisible = input.type === 'password';
-    input.type = nextVisible ? 'text' : 'password';
-    toggleBtn.setAttribute(
-      'aria-label',
-      nextVisible ? 'Скрыть пароль' : 'Показать пароль'
-    );
-    toggleBtn.setAttribute('aria-pressed', nextVisible ? 'true' : 'false');
-    toggleBtn.replaceChildren(createEyeSvg(nextVisible));
-  });
-
-  wrap.appendChild(input);
-  wrap.appendChild(toggleBtn);
-  field.appendChild(label);
-  field.appendChild(wrap);
-
-  return { field, input, toggleBtn };
-}
+export {
+  AUTH_SUPPRESS_STORAGE_KEY,
+  AUTH_TABS,
+  isAuthModalSuppressed,
+  normalizeAuthTab,
+  setAuthModalSuppressed,
+  validateAuthCredentials,
+  validatePasswordResetEmail,
+};
 
 export function createAuthModalController({
   getCurrentUser,
@@ -168,13 +42,13 @@ export function createAuthModalController({
   const title = document.createElement('h2');
   title.id = 'auth-modal-title';
   title.className = 'auth-modal-title';
-  title.textContent = 'Вход и регистрация';
+  title.textContent = t('auth.title');
 
   const closeBtn = document.createElement('button');
   closeBtn.type = 'button';
   closeBtn.id = 'auth-modal-close';
   closeBtn.className = 'modal-close-x';
-  closeBtn.setAttribute('aria-label', 'Закрыть');
+  closeBtn.setAttribute('aria-label', t('auth.close'));
   closeBtn.textContent = '×';
 
   header.appendChild(title);
@@ -194,7 +68,7 @@ export function createAuthModalController({
   }
 
   function renderForgotPasswordView() {
-    title.textContent = 'Восстановление пароля';
+    title.textContent = t('auth.forgotTitle');
 
     const form = document.createElement('form');
     form.className = 'auth-form';
@@ -202,15 +76,14 @@ export function createAuthModalController({
 
     const hint = document.createElement('p');
     hint.className = 'auth-account-muted';
-    hint.textContent =
-      'Укажите электронную почту, привязанную к аккаунту — мы отправим ссылку для сброса пароля.';
+    hint.textContent = t('auth.forgotHint');
 
     const emailField = document.createElement('div');
     emailField.className = 'auth-field';
     const emailLabel = document.createElement('label');
     emailLabel.className = 'auth-field-label';
     emailLabel.setAttribute('for', 'auth-reset-email-input');
-    emailLabel.textContent = 'Электронная почта';
+    emailLabel.textContent = t('auth.email');
     const emailInput = document.createElement('input');
     emailInput.id = 'auth-reset-email-input';
     emailInput.className = 'input';
@@ -229,13 +102,13 @@ export function createAuthModalController({
     submitBtn.type = 'submit';
     submitBtn.id = 'auth-reset-submit-btn';
     submitBtn.className = 'btn btn-primary auth-submit-btn';
-    submitBtn.textContent = 'Отправить ссылку';
+    submitBtn.textContent = t('auth.sendLink');
 
     const backBtn = document.createElement('button');
     backBtn.type = 'button';
     backBtn.id = 'auth-forgot-back-btn';
     backBtn.className = 'btn btn-secondary auth-submit-btn';
-    backBtn.textContent = '← Вернуться ко входу';
+    backBtn.textContent = t('auth.backToLogin');
     backBtn.addEventListener('click', () => {
       forgotView = false;
       activeTab = 'login';
@@ -253,7 +126,7 @@ export function createAuthModalController({
       }
       lastTypedEmail = check.email;
       statusEl.className = 'auth-success-text';
-      statusEl.textContent = `Инструкция по восстановлению отправлена на ${check.email}.`;
+      statusEl.textContent = t('auth.resetSent', { email: check.email });
       statusEl.hidden = false;
     });
 
@@ -266,28 +139,29 @@ export function createAuthModalController({
   }
 
   function renderBody() {
+    closeBtn.setAttribute('aria-label', t('auth.close'));
     body.replaceChildren();
     const currentUser =
       typeof getCurrentUser === 'function' ? getCurrentUser() : null;
 
     if (currentUser && currentUser.isAuthenticated) {
-      title.textContent = 'Аккаунт';
+      title.textContent = t('auth.accountTitle');
       const summary = document.createElement('div');
       summary.className = 'auth-account-summary';
 
       const line1 = document.createElement('p');
       line1.className = 'auth-account-line';
-      line1.textContent = `Вы вошли как ${currentUser.nickname}`;
+      line1.textContent = t('auth.loggedInAs', { nickname: currentUser.nickname });
 
       const line2 = document.createElement('p');
       line2.className = 'auth-account-muted';
-      line2.textContent = currentUser.email || 'Локальная сессия';
+      line2.textContent = currentUser.email || t('auth.localSession');
 
       const logoutBtn = document.createElement('button');
       logoutBtn.type = 'button';
       logoutBtn.id = 'auth-logout-btn';
       logoutBtn.className = 'btn btn-secondary';
-      logoutBtn.textContent = 'Выйти из аккаунта';
+      logoutBtn.textContent = t('auth.logoutBtn');
       logoutBtn.addEventListener('click', () => {
         if (typeof onLogout === 'function') {
           onLogout();
@@ -307,7 +181,7 @@ export function createAuthModalController({
       return;
     }
 
-    title.textContent = 'Вход и регистрация';
+    title.textContent = t('auth.title');
 
     const tabsBar = document.createElement('div');
     tabsBar.className = 'auth-tabs-bar';
@@ -322,7 +196,8 @@ export function createAuthModalController({
       const isSelected = activeTab === tab.key;
       tabBtn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
       if (isSelected) tabBtn.classList.add('is-active');
-      tabBtn.textContent = tab.label;
+      tabBtn.textContent =
+        tab.key === 'register' ? t('auth.tabRegister') : t('auth.tabLogin');
       tabBtn.addEventListener('click', () => {
         activeTab = tab.key;
         forgotView = false;
@@ -341,13 +216,13 @@ export function createAuthModalController({
     const nickLabel = document.createElement('label');
     nickLabel.className = 'auth-field-label';
     nickLabel.setAttribute('for', 'auth-nick-input');
-    nickLabel.textContent = 'Никнейм';
+    nickLabel.textContent = t('profile.nicknameLabel');
     const nickInput = document.createElement('input');
     nickInput.id = 'auth-nick-input';
     nickInput.className = 'input';
     nickInput.type = 'text';
-    nickInput.maxLength = 32;
-    nickInput.placeholder = 'Ваш никнейм';
+    nickInput.maxLength = 30;
+    nickInput.placeholder = t('auth.nickPlaceholder');
     nickField.appendChild(nickLabel);
     nickField.appendChild(nickInput);
 
@@ -356,7 +231,7 @@ export function createAuthModalController({
     const emailLabel = document.createElement('label');
     emailLabel.className = 'auth-field-label';
     emailLabel.setAttribute('for', 'auth-email-input');
-    emailLabel.textContent = 'Электронная почта';
+    emailLabel.textContent = t('auth.email');
     const emailInput = document.createElement('input');
     emailInput.id = 'auth-email-input';
     emailInput.className = 'input';
@@ -372,34 +247,49 @@ export function createAuthModalController({
     const passGroup = createPasswordField({
       id: 'auth-password-input',
       toggleId: 'auth-password-toggle',
-      labelText: 'Пароль',
+      labelText: t('auth.password'),
       placeholder: '••••••••',
     });
 
     const confirmGroup = createPasswordField({
       id: 'auth-password-confirm-input',
       toggleId: 'auth-password-confirm-toggle',
-      labelText: 'Подтверждение пароля',
-      placeholder: 'Повторите пароль',
+      labelText: t('auth.confirmPassword'),
+      placeholder: t('auth.repeatPassword'),
     });
     confirmGroup.field.hidden = activeTab !== 'register';
 
-    // Ссылка «Забыли пароль?» между полем пароля и кнопкой входа
-    const forgotRow = document.createElement('div');
-    forgotRow.className = 'auth-forgot-row';
-    forgotRow.hidden = activeTab !== 'login';
+    const optionsRow = document.createElement('div');
+    optionsRow.className = 'auth-options-row';
+
+    const suppressLabel = document.createElement('label');
+    suppressLabel.className = 'auth-suppress-label';
+    const suppressCheckbox = document.createElement('input');
+    suppressCheckbox.type = 'checkbox';
+    suppressCheckbox.id = 'auth-suppress-checkbox';
+    suppressCheckbox.checked = isAuthModalSuppressed();
+    suppressCheckbox.addEventListener('change', () => {
+      setAuthModalSuppressed(suppressCheckbox.checked);
+    });
+    const suppressText = document.createElement('span');
+    suppressText.textContent = t('auth.suppressAuto');
+    suppressLabel.appendChild(suppressCheckbox);
+    suppressLabel.appendChild(suppressText);
 
     const forgotBtn = document.createElement('button');
     forgotBtn.type = 'button';
     forgotBtn.id = 'auth-forgot-btn';
     forgotBtn.className = 'auth-forgot-link';
-    forgotBtn.textContent = 'Забыли пароль?';
+    forgotBtn.textContent = t('auth.forgotLink');
+    forgotBtn.hidden = activeTab !== 'login';
     forgotBtn.addEventListener('click', () => {
       lastTypedEmail = emailInput.value.trim();
       forgotView = true;
       renderBody();
     });
-    forgotRow.appendChild(forgotBtn);
+
+    optionsRow.appendChild(suppressLabel);
+    optionsRow.appendChild(forgotBtn);
 
     const errorEl = document.createElement('p');
     errorEl.className = 'auth-error-text';
@@ -411,7 +301,7 @@ export function createAuthModalController({
     submitBtn.id = 'auth-submit-btn';
     submitBtn.className = 'btn btn-primary auth-submit-btn';
     submitBtn.textContent =
-      activeTab === 'register' ? 'Зарегистрироваться' : 'Войти';
+      activeTab === 'register' ? t('auth.submitRegister') : t('auth.submitLogin');
 
     form.addEventListener('submit', (event) => {
       event.preventDefault();
@@ -429,7 +319,7 @@ export function createAuthModalController({
       }
       errorEl.hidden = true;
       if (typeof onLoginSuccess === 'function') {
-        onLoginSuccess(result.user);
+        onLoginSuccess({ ...result.user, mode: activeTab });
       }
       close();
     });
@@ -438,7 +328,7 @@ export function createAuthModalController({
     form.appendChild(emailField);
     form.appendChild(passGroup.field);
     form.appendChild(confirmGroup.field);
-    form.appendChild(forgotRow);
+    form.appendChild(optionsRow);
     form.appendChild(errorEl);
     form.appendChild(submitBtn);
 
@@ -453,6 +343,12 @@ export function createAuthModalController({
     backdrop.hidden = false;
   }
 
+  function refresh() {
+    if (!backdrop.hidden) {
+      renderBody();
+    }
+  }
+
   closeBtn.addEventListener('click', close);
   backdrop.addEventListener('click', (event) => {
     if (event.target === backdrop) {
@@ -465,6 +361,7 @@ export function createAuthModalController({
   return {
     open,
     close,
+    refresh,
     isOpen: () => !backdrop.hidden,
     element: backdrop,
   };

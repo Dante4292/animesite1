@@ -1,6 +1,0 @@
-{
-  "name": "AniFrame",
-  "description": "Модульный UI-каркас аниме-портала на нативном HTML5, CSS3 и ES6+ JavaScript.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}

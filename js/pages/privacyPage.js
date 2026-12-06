@@ -1,190 +1,192 @@
-/* Изолированный модуль страницы «Приватность аккаунта».
-   Работает как полноценная вкладка (по аналогии с «Настройками») и готова к дальнейшему расширению. */
+import {
+  t,
+  translateFolderLabel,
+  translatePrivacyOption,
+} from '../i18n/index.js';
+import { getAllFolders } from '../profile/customFolders.js';
+import {
+  createChevronSvg,
+  createHiddenLockSvg,
+} from '../profile/profileIcons.js';
+import {
+  PRIVACY_GROUPS,
+  PRIVACY_OPTIONS,
+  PRIVACY_STORAGE_KEY,
+  createDefaultPrivacyState,
+  isFolderHidden,
+  loadPrivacyState,
+  normalizePrivacyState,
+  savePrivacyState,
+  toggleHiddenFolder,
+} from '../profile/privacyStorage.js';
+import { el } from '../utils/dom.js';
 
-export const PRIVACY_STORAGE_KEY = 'aniframe_privacy_settings';
+export {
+  PRIVACY_GROUPS,
+  PRIVACY_OPTIONS,
+  PRIVACY_STORAGE_KEY,
+  createDefaultPrivacyState,
+  isFolderHidden,
+  loadPrivacyState,
+  normalizePrivacyState,
+  savePrivacyState,
+  toggleHiddenFolder,
+};
 
-export const PRIVACY_GROUPS = [
-  {
-    id: 'profile',
-    title: 'Видимость профиля и списков',
-    description:
-      'Управляйте тем, кто видит вашу страницу, подборки и форму комментариев.',
-    options: [
-      {
-        key: 'showProfile',
-        label: 'Показывать профиль другим пользователям',
-        defaultValue: true,
-      },
-      {
-        key: 'hideDropped',
-        label: 'Скрыть список «Брошено» от посторонних',
-        defaultValue: false,
-      },
-      {
-        key: 'allowProfileComments',
-        label: 'Разрешить комментарии в профиле',
-        defaultValue: true,
-      },
-    ],
-  },
-  {
-    id: 'activity',
-    title: 'Активность и история',
-    description:
-      'Параметры отображения вашей активности на портале (раздел будет дополняться).',
-    options: [
-      {
-        key: 'hideWatchHistory',
-        label: 'Скрыть историю просмотра от других пользователей',
-        defaultValue: false,
-      },
-      {
-        key: 'showOnlineStatus',
-        label: 'Показывать статус активности в профиле',
-        defaultValue: true,
-      },
-    ],
-  },
-];
+export function createPrivacySettingsSection({ state } = {}) {
+  const section = el('section', 'privacy-embedded-section');
+  section.id = 'settings-privacy-section';
 
-export const PRIVACY_OPTIONS = PRIVACY_GROUPS.flatMap((group) => group.options);
+  const accountId = state?.activeAccountId || '__self__';
+  let privacyState = loadPrivacyState(accountId);
 
-export function createDefaultPrivacyState() {
-  const result = {};
-  PRIVACY_OPTIONS.forEach((opt) => {
-    result[opt.key] = opt.defaultValue;
-  });
-  return result;
-}
-
-export function normalizePrivacyState(raw) {
-  const base = createDefaultPrivacyState();
-  if (!raw || typeof raw !== 'object') return base;
-  PRIVACY_OPTIONS.forEach((opt) => {
-    if (typeof raw[opt.key] === 'boolean') {
-      base[opt.key] = raw[opt.key];
-    }
-  });
-  return base;
-}
-
-export function loadPrivacyState() {
-  try {
-    if (typeof localStorage === 'undefined') return createDefaultPrivacyState();
-    const raw = localStorage.getItem(PRIVACY_STORAGE_KEY);
-    if (!raw) return createDefaultPrivacyState();
-    return normalizePrivacyState(JSON.parse(raw));
-  } catch {
-    return createDefaultPrivacyState();
-  }
-}
-
-export function savePrivacyState(nextState) {
-  const normalized = normalizePrivacyState(nextState);
-  try {
-    if (typeof localStorage !== 'undefined') {
-      localStorage.setItem(PRIVACY_STORAGE_KEY, JSON.stringify(normalized));
-    }
-  } catch {
-    // ignore storage restrictions
-  }
-  return normalized;
-}
-
-export function renderPrivacyView() {
-  const container = document.createElement('div');
-  container.className = 'privacy-view';
-  container.id = 'privacy-page-view';
-
-  let privacyState = loadPrivacyState();
-
-  const headerRow = document.createElement('div');
-  headerRow.className = 'privacy-header-row';
-
-  const heading = document.createElement('h1');
-  heading.className = 'page-title';
-  heading.textContent = 'Приватность аккаунта';
-
-  const resetBtn = document.createElement('button');
-  resetBtn.type = 'button';
-  resetBtn.id = 'privacy-reset-btn';
-  resetBtn.className = 'btn btn-secondary btn-sm';
-  resetBtn.textContent = 'Сбросить по умолчанию';
-
-  headerRow.appendChild(heading);
-  headerRow.appendChild(resetBtn);
-  container.appendChild(headerRow);
-
-  const columns = document.createElement('div');
-  columns.className = 'privacy-columns';
-
+  const feedStack = el('div', 'privacy-feed-stack');
   const checkboxes = new Map();
+  let isBookmarksDropdownOpen = false;
+  let bookmarksDropdownTrigger = null;
+  let foldersBlockEl = null;
+  let renderHiddenFoldersChips = () => {};
+
+  function syncFoldersDropdown() {
+    if (foldersBlockEl) {
+      foldersBlockEl.hidden = !isBookmarksDropdownOpen;
+    }
+    if (bookmarksDropdownTrigger) {
+      bookmarksDropdownTrigger.setAttribute(
+        'aria-expanded',
+        isBookmarksDropdownOpen ? 'true' : 'false'
+      );
+      bookmarksDropdownTrigger.classList.toggle('is-open', isBookmarksDropdownOpen);
+    }
+  }
 
   PRIVACY_GROUPS.forEach((group) => {
-    const card = document.createElement('section');
-    card.className = 'privacy-card';
+    if (group.id === 'activity') return;
+
+    const card = el('section', 'settings-unified-section privacy-feed-block');
     card.id = `privacy-card-${group.id}`;
 
-    const cardTitle = document.createElement('h2');
-    cardTitle.className = 'section-heading';
-    cardTitle.textContent = group.title;
-    card.appendChild(cardTitle);
-
-    const cardDesc = document.createElement('p');
-    cardDesc.className = 'privacy-card-desc';
-    cardDesc.textContent = group.description;
-    card.appendChild(cardDesc);
-
-    const list = document.createElement('div');
-    list.className = 'privacy-toggles-list';
-
+    const list = el('div', 'privacy-toggles-list');
     group.options.forEach((opt) => {
-      const row = document.createElement('label');
-      row.className = 'settings-toggle-row';
+      if (opt.key === 'hideAllBookmarks') {
+        const dropdown = el('div', 'privacy-bookmarks-dropdown');
 
-      const textSpan = document.createElement('span');
-      textSpan.textContent = opt.label;
+        const trigger = el('button', 'privacy-dropdown-trigger');
+        trigger.type = 'button';
+        trigger.id = 'privacy-toggle-hideAllBookmarks';
+        trigger.setAttribute('aria-expanded', 'false');
+        trigger.setAttribute('aria-controls', 'privacy-hidden-folders-block');
+        trigger.appendChild(el('span', '', translatePrivacyOption(opt)));
+        trigger.appendChild(createChevronSvg('privacy-dropdown-chevron'));
+
+        const foldersBlock = el('div', 'privacy-hidden-folders-block');
+        foldersBlock.id = 'privacy-hidden-folders-block';
+        foldersBlock.hidden = true;
+
+        const chipsWrap = el('div', 'privacy-folder-chips');
+        chipsWrap.id = 'privacy-folder-chips';
+        foldersBlock.appendChild(chipsWrap);
+
+        bookmarksDropdownTrigger = trigger;
+        foldersBlockEl = foldersBlock;
+
+        renderHiddenFoldersChips = () => {
+          const folders = getAllFolders(state?.customFolders);
+          chipsWrap.replaceChildren();
+
+          folders.forEach((folder) => {
+            const hidden = isFolderHidden(privacyState, folder.key);
+            const folderLabel = translateFolderLabel(folder);
+            const chip = el(
+              'button',
+              hidden ? 'privacy-folder-chip is-hidden' : 'privacy-folder-chip'
+            );
+            chip.type = 'button';
+            chip.id = `privacy-hide-folder-${folder.key}`;
+            chip.dataset.folderKey = folder.key;
+            chip.setAttribute('aria-pressed', hidden ? 'true' : 'false');
+            chip.title = hidden
+              ? t('settings.folderChipHiddenTitle', { label: folderLabel })
+              : t('settings.folderChipVisibleTitle', { label: folderLabel });
+
+            if (hidden) {
+              chip.appendChild(createHiddenLockSvg('privacy-folder-lock-icon'));
+            }
+            chip.appendChild(el('span', 'privacy-folder-chip-label', folderLabel));
+            chip.appendChild(
+              el(
+                'span',
+                'privacy-folder-chip-state',
+                hidden ? t('settings.folderStateHidden') : t('settings.folderStateVisible')
+              )
+            );
+
+            chip.addEventListener('click', () => {
+              privacyState = savePrivacyState(
+                toggleHiddenFolder(privacyState, folder.key),
+                accountId
+              );
+              renderHiddenFoldersChips();
+            });
+
+            chipsWrap.appendChild(chip);
+          });
+        };
+
+        trigger.addEventListener('click', () => {
+          isBookmarksDropdownOpen = !isBookmarksDropdownOpen;
+          syncFoldersDropdown();
+        });
+
+        renderHiddenFoldersChips();
+        syncFoldersDropdown();
+
+        dropdown.appendChild(trigger);
+        dropdown.appendChild(foldersBlock);
+        list.appendChild(dropdown);
+        return;
+      }
+
+      const row = el('label', 'settings-toggle-row');
+      row.appendChild(el('span', '', translatePrivacyOption(opt)));
 
       const checkbox = document.createElement('input');
       checkbox.type = 'checkbox';
       checkbox.id = `privacy-toggle-${opt.key}`;
       checkbox.checked = Boolean(privacyState[opt.key]);
       checkbox.addEventListener('change', () => {
-        privacyState = savePrivacyState({
-          ...privacyState,
-          [opt.key]: checkbox.checked,
-        });
+        privacyState = savePrivacyState(
+          {
+            ...privacyState,
+            [opt.key]: checkbox.checked,
+          },
+          accountId
+        );
       });
 
       checkboxes.set(opt.key, checkbox);
-      row.appendChild(textSpan);
       row.appendChild(checkbox);
       list.appendChild(row);
     });
 
     card.appendChild(list);
-
-    if (group.id === 'activity') {
-      const note = document.createElement('p');
-      note.className = 'privacy-footer-note';
-      note.textContent =
-        'Настройки сохраняются автоматически. Новые параметры приватности будут добавлены в этот раздел позже.';
-      card.appendChild(note);
-    }
-
-    columns.appendChild(card);
+    feedStack.appendChild(card);
   });
 
-  resetBtn.addEventListener('click', () => {
-    privacyState = savePrivacyState(createDefaultPrivacyState());
+  function resetPrivacyControls() {
+    privacyState = savePrivacyState(createDefaultPrivacyState(), accountId);
     PRIVACY_OPTIONS.forEach((opt) => {
       const box = checkboxes.get(opt.key);
       if (box) {
         box.checked = Boolean(privacyState[opt.key]);
       }
     });
-  });
+    isBookmarksDropdownOpen = false;
+    renderHiddenFoldersChips();
+    syncFoldersDropdown();
+  }
 
-  container.appendChild(columns);
-  return container;
+  section.appendChild(feedStack);
+  section.resetPrivacyControls = resetPrivacyControls;
+  return section;
 }
